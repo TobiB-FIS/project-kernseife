@@ -22,15 +22,38 @@ service DevelopmentService @(requires: ['development-viewer']) {
             devClass;
 
 
-    entity DevelopmentObjects @(restrict: [
+       entity DevelopmentObjects @(restrict: [
         {grant: 'READ'},
         {
             grant: 'WRITE',
             to   : 'development-manager'
+        },
+        {
+            grant: 'suggestFix',
+            to   : 'development-manager'
         }
-    ])                                       as projection on db.DevelopmentObjects;
+    ])                                       as projection on db.DevelopmentObjects
+        actions {
+            @(Common.SideEffects: {TargetEntities: ['_it/fixSuggestions'], })
+            action suggestFix @(requires: 'development-manager')() returns String;
+        };
 
     entity DevelopmentObjectsFindings        as projection on db.DevelopmentObjectFindings;
+
+      entity FixSuggestions                    as
+        projection on db.FixSuggestions {
+            *,
+            case priority
+                when 'Hoch'   then 1
+                when 'Mittel' then 2
+                else 3
+            end as priorityCriticality   : Integer,
+            case confidence
+                when 'Hoch'   then 3
+                when 'Mittel' then 2
+                else 1
+            end as confidenceCriticality : Integer
+        };
 
     entity HistoricDevelopmentObjects        as
         projection on db.HistoricDevelopmentObjects {

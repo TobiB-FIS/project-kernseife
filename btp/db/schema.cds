@@ -149,6 +149,12 @@ entity DevelopmentObjects : managed, DevelopmentObjectAspect {
                            and findingList.systemId   = $self.systemId
                            and findingList.version_ID = $self.version_ID;
 
+    fixSuggestions   : Association to many FixSuggestions
+                           on  fixSuggestions.objectType = $self.objectType
+                           and fixSuggestions.objectName = $self.objectName
+                           and fixSuggestions.devClass   = $self.devClass
+                           and fixSuggestions.systemId   = $self.systemId;
+
     chartFindingList : Association to many DevelopmentObjectFindings
                            on  chartFindingList.objectType = $self.objectType
                            and chartFindingList.objectName = $self.objectName
@@ -173,6 +179,24 @@ entity HistoricDevelopmentObjects : managed, DevelopmentObjectAspect {
     key version_ID : UUID;
         version    : Association to DevelopmentObjectVersions
                          on version.ID = $self.version_ID;
+}
+
+
+entity FixSuggestions : cuid, managed {
+    objectType    : String;
+    objectName    : String;
+    devClass      : String;
+    systemId      : String;
+    refObjectType : String;
+    refObjectName : String;
+    successor     : String;
+    suggestion    : LargeString;
+    source        : String;
+ totalScore    : Integer;
+    level         : String;
+    prioPoints    : Integer;
+    priority      : String;
+    confidence    : String;
 }
 
 @cds.persistence.journal

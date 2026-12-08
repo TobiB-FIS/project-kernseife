@@ -1,3 +1,4 @@
+import { createFixSuggestions } from './features/fixSuggestion-feature';
 import { log, Service } from '@sap/cds';
 import { calculateScores, getDevelopmentObjectCount } from './features/developmentObject-feature';
 import {
@@ -64,6 +65,13 @@ export default (srv: Service) => {
       await addDevelopmentObject(req.subject, objectType, objectName, devClass);
     }
   );
+
+
+ srv.on('suggestFix', 'DevelopmentObjects', async (req: any) => {
+    const count = await createFixSuggestions(req.subject);
+    req.notify(`${count} Fix-Vorschläge erzeugt`);
+    return `${count}`;
+  });
 
   srv.on('recalculateAllScores', async () => {
     await calculateScores();

@@ -3,14 +3,20 @@ using DevelopmentService as service from '../../srv/development-service';
 annotate service.DevelopmentObjects with @(
     Capabilities          : {FilterFunctions: ['tolower',
     ]},
+
+
+
+
     UI.Identification     : [
-                             // {
-                             //     $Type : 'UI.DataFieldForAction',
-                             //     Action : 'DevelopmentService.calculateScore',
-                             //     Label : 'calculateScore',
-                             //     ![@UI.Hidden]: {$edmJson: {$Path: '/DevelopmentService.EntityContainer/FeatureControl/isNotManager'}},
-                             // },
+                             {
+                                 $Type : 'UI.DataFieldForAction',
+                                 Action: 'DevelopmentService.suggestFix',
+                                 Label : 'KI-Fix-Vorschläge',
+                                 ![@UI.Hidden]: {$edmJson: {$Path: '/DevelopmentService.EntityContainer/FeatureControl/isNotManager'}},
+                             },
                             ],
+
+
     UI.FieldGroup #metrics: {
         $Type: 'UI.FieldGroupType',
         Data : [
@@ -271,6 +277,16 @@ annotate service.DevelopmentObjects with @(
             Label : '{i18n>findings}',
             ID    : 'findingList',
             Target: 'findingList/@UI.SelectionPresentationVariant#findingList',
+        },
+
+
+
+
+   {
+            $Type : 'UI.ReferenceFacet',
+            Label : 'Fix-Vorschläge',
+            ID    : 'fixSuggestions',
+            Target: 'fixSuggestions/@UI.PresentationVariant#fixSuggestions',
         },
         {
             $Type : 'UI.ReferenceFacet',
@@ -688,4 +704,22 @@ annotate service.DevelopmentObjects with @(
     UI.CreateHidden: {$edmJson: {$Path: '/DevelopmentService.EntityContainer/FeatureControl/isNotManager'}},
     UI.UpdateHidden: {$edmJson: {$Path: '/DevelopmentService.EntityContainer/FeatureControl/isNotManager'}},
     UI.DeleteHidden: {$edmJson: {$Path: '/DevelopmentService.EntityContainer/FeatureControl/isNotManager'}}
+);
+
+
+annotate service.FixSuggestions with @(
+    UI.LineItem #fixSuggestions: [
+        { $Type: 'UI.DataField', Value: priority,      Label: 'Priorität',   Criticality: priorityCriticality, CriticalityRepresentation: #WithoutIcon },
+        { $Type: 'UI.DataField', Value: prioPoints,    Label: 'Prio-Punkte' },
+        { $Type: 'UI.DataField', Value: totalScore,    Label: 'Total Score' },
+        { $Type: 'UI.DataField', Value: level,         Label: 'Level' },
+        { $Type: 'UI.DataField', Value: refObjectName, Label: 'Verwendet' },
+        { $Type: 'UI.DataField', Value: successor,     Label: 'Nachfolger' },
+        { $Type: 'UI.DataField', Value: confidence,    Label: 'Sicherheit',  Criticality: confidenceCriticality, CriticalityRepresentation: #WithoutIcon },
+        { $Type: 'UI.DataField', Value: source,        Label: 'Quelle' },
+    ],
+    UI.PresentationVariant #fixSuggestions: {
+        SortOrder      : [{ Property: prioPoints, Descending: true }],
+        Visualizations : ['@UI.LineItem#fixSuggestions']
+    }
 );
